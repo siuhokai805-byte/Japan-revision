@@ -1,0 +1,667 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#f7f5ee" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <title>日文方格手帳 N5→N1</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='20' fill='%232f4858'/%3E%3Ctext x='50' y='64' font-size='52' text-anchor='middle' fill='%23f7f5ee' font-family='sans-serif' font-weight='bold'%3E日%3C/text%3E%3C/svg%3E" />
+  <link rel="manifest" href="data:application/manifest+json,%7B%22name%22%3A%22%E6%97%A5%E6%96%87%E6%96%B9%E6%A0%BC%E6%89%8B%E5%B8%B3%22%2C%22short_name%22%3A%22%E6%97%A5%E6%96%87%E6%89%8B%E5%B8%B3%22%2C%22start_url%22%3A%22.%22%2C%22display%22%3A%22standalone%22%2C%22background_color%22%3A%22%23f7f5ee%22%2C%22theme_color%22%3A%22%232f4858%22%7D" />
+  <style>
+    :root {
+      --bg: #f7f5ee;
+      --grid: #e3dfd2;
+      --card: #fffdf8;
+      --ink: #22292f;
+      --muted: #626c75;
+      --accent: #2f4858;
+      --accent-soft: #e6eef2;
+      --ok: #2e7d5b;
+      --warn: #b7791f;
+      --bad: #b83b3b;
+      --border: #d5cfc0;
+      --radius: 14px;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Noto Sans TC", "PingFang HK", "Microsoft JhengHei", sans-serif;
+      color: var(--ink);
+      background-color: var(--bg);
+      background-image:
+        linear-gradient(to right, var(--grid) 1px, transparent 1px),
+        linear-gradient(to bottom, var(--grid) 1px, transparent 1px);
+      background-size: 22px 22px;
+      padding-bottom: 78px;
+    }
+    header {
+      position: sticky; top: 0; z-index: 20;
+      background: rgba(247, 245, 238, 0.94);
+      backdrop-filter: blur(6px);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 16px;
+      display: flex; align-items: center; justify-content: space-between;
+    }
+    header h1 { margin: 0; font-size: 1.08rem; letter-spacing: .04em; color: var(--accent); }
+    .streak-pill {
+      background: var(--accent); color: #fffdf8;
+      padding: 4px 10px; border-radius: 999px; font-size: .78rem; font-weight: 600;
+    }
+    main { max-width: 780px; margin: 0 auto; padding: 14px; }
+    .panel {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      margin-bottom: 14px;
+      box-shadow: 0 2px 6px rgba(34,41,47,0.04);
+    }
+    .stats {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; text-align: center;
+    }
+    .stat-box { background: var(--accent-soft); border-radius: 10px; padding: 10px 6px; }
+    .stat-num { font-size: 1.25rem; font-weight: 700; color: var(--accent); }
+    .stat-label { font-size: .74rem; color: var(--muted); margin-top: 2px; }
+    nav.tabs {
+      position: fixed; bottom: 0; left: 0; right: 0; z-index: 30;
+      background: rgba(255, 253, 248, 0.96);
+      border-top: 1px solid var(--border);
+      display: grid; grid-template-columns: repeat(6, 1fr);
+      padding: 6px 2px env(safe-area-inset-bottom, 6px);
+    }
+    nav.tabs button {
+      border: none; background: transparent; color: var(--muted);
+      font-size: .68rem; padding: 6px 2px; border-radius: 8px;
+      display: flex; flex-direction: column; align-items: center; gap: 2px; cursor: pointer;
+    }
+    nav.tabs button.active { color: var(--accent); font-weight: 700; background: var(--accent-soft); }
+    .tab-icon { font-size: 1.05rem; }
+    .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+    .btn {
+      border: 1px solid var(--border); background: #fff; color: var(--ink);
+      padding: 8px 12px; border-radius: 10px; font-size: .88rem; cursor: pointer; font-weight: 600;
+    }
+    .btn:active { transform: scale(.98); }
+    .btn-primary { background: var(--accent); color: #fff; border-color: var(--accent); }
+    .btn-ok { background: var(--ok); color: #fff; border-color: var(--ok); }
+    .btn-warn { background: var(--warn); color: #fff; border-color: var(--warn); }
+    .btn-bad { background: var(--bad); color: #fff; border-color: var(--bad); }
+    .btn-sm { padding: 5px 9px; font-size: .78rem; }
+    select, input[type="text"], textarea {
+      border: 1px solid var(--border); border-radius: 9px; padding: 8px 10px;
+      background: #fff; color: var(--ink); font-size: .9rem; font-family: inherit;
+    }
+    .chip {
+      display: inline-block; font-size: .7rem; padding: 2px 7px; border-radius: 999px;
+      background: var(--accent-soft); color: var(--accent); font-weight: 600; margin-right: 4px;
+    }
+    .flashcard {
+      text-align: center; padding: 28px 16px; min-height: 220px;
+      display: flex; flex-direction: column; justify-content: center; align-items: center;
+      border: 1.5px dashed var(--border); border-radius: 12px; background: #faf8f2; cursor: pointer;
+    }
+    .jp-big { font-size: 2.2rem; font-weight: 700; letter-spacing: .04em; }
+    .reading { font-size: 1rem; color: var(--muted); margin-top: 6px; }
+    .meaning { font-size: 1.2rem; font-weight: 700; color: var(--accent); margin-top: 10px; }
+    .ex-box {
+      margin-top: 14px; padding: 10px 12px; background: #fff; border-radius: 10px;
+      border: 1px solid var(--border); text-align: left; width: 100%; font-size: .9rem;
+    }
+    .rate-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-top: 12px; }
+    .vocab-item, .grammar-item, .news-item {
+      border-bottom: 1px dashed var(--border); padding: 11px 0;
+    }
+    .vocab-item:last-child, .grammar-item:last-child, .news-item:last-child { border-bottom: none; }
+    .hidden { display: none !important; }
+    .note-tag {
+      font-size: .74rem; color: var(--muted); background: #f1eee4;
+      padding: 6px 10px; border-radius: 8px; margin-bottom: 10px;
+    }
+    .kana-grid {
+      display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; margin-top: 10px;
+    }
+    .kana-cell {
+      border: 1px solid var(--border); background: #fff; border-radius: 8px;
+      padding: 8px 4px; text-align: center; cursor: pointer;
+    }
+    .kana-cell strong { display: block; font-size: 1.15rem; }
+    .kana-cell span { font-size: .68rem; color: var(--muted); }
+    .feedback { margin-top: 10px; font-weight: 600; font-size: .9rem; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>日文方格手帳 N5→N1</h1>
+    <div class="streak-pill" id="streakBadge">🔥 0 日</div>
+  </header>
+
+  <main>
+    <!-- 1. 今日溫習 SRS -->
+    <section id="tab-srs">
+      <div class="panel">
+        <div class="stats">
+          <div class="stat-box"><div class="stat-num" id="statDue">0</div><div class="stat-label">今日待溫</div></div>
+          <div class="stat-box"><div class="stat-num" id="statDone">0</div><div class="stat-label">今日已溫</div></div>
+          <div class="stat-box"><div class="stat-num" id="statTotal">0</div><div class="stat-label">已收錄字數</div></div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="row" style="justify-content: space-between; margin-bottom: 10px;">
+          <div class="row">
+            <select id="srsLevelFilter">
+              <option value="ALL">全部級別</option>
+              <option value="N5">N5</option><option value="N4">N4</option>
+              <option value="N3">N3</option><option value="N2">N2</option><option value="N1">N1</option>
+            </select>
+            <select id="srsTopicFilter">
+              <option value="ALL">全部主題</option>
+              <option value="煮食">煮食</option><option value="籃球">籃球</option>
+              <option value="漫畫">漫畫</option><option value="日常">日常</option>
+            </select>
+          </div>
+          <div class="row">
+            <button class="btn btn-sm" id="toggleFuri">振假名: 開</button>
+            <button class="btn btn-sm" id="toggleSpeed">語速: 1.0x</button>
+          </div>
+        </div>
+
+        <div class="flashcard" id="flashcard">
+          <div id="cardMeta"></div>
+          <div class="jp-big" id="cardWord">—</div>
+          <div class="reading" id="cardReading"></div>
+          <button class="btn btn-sm" id="btnSpeakCard" style="margin-top:10px;">🔊 朗讀</button>
+          <div id="cardAnswer" class="hidden" style="width:100%;">
+            <div class="meaning" id="cardMeaning"></div>
+            <div class="ex-box">
+              <div id="cardExJp" style="font-weight:600;"></div>
+              <div id="cardExZh" style="color:var(--muted); margin-top:4px;"></div>
+              <button class="btn btn-sm" id="btnSpeakEx" style="margin-top:6px;">🔊 朗讀例句</button>
+            </div>
+          </div>
+          <div id="tapHint" style="font-size:.78rem; color:var(--muted); margin-top:14px;">輕觸卡片顯示解釋與例句</div>
+        </div>
+
+        <div class="rate-grid hidden" id="rateButtons">
+          <button class="btn btn-bad btn-sm" data-q="1">唔記得<br><small>1日內</small></button>
+          <button class="btn btn-warn btn-sm" data-q="3">有啲難<br><small>快再溫</small></button>
+          <button class="btn btn-primary btn-sm" data-q="4">記得<br><small>照排程</small></button>
+          <button class="btn btn-ok btn-sm" data-q="5">超熟<br><small>拉長間隔</small></button>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="row" style="justify-content: space-between;">
+          <span style="font-size:.82rem; color:var(--muted);">跨裝置備份（手機 ↔ 電腦）</span>
+          <div class="row">
+            <button class="btn btn-sm" id="btnExport">匯出 JSON</button>
+            <label class="btn btn-sm" style="margin:0;">匯入 JSON<input type="file" id="importFile" accept=".json" class="hidden" /></label>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. 字庫 + 五十音 -->
+    <section id="tab-vocab" class="hidden">
+      <div class="panel">
+        <div class="row" style="margin-bottom:8px;">
+          <input type="text" id="vocabSearch" placeholder="搜尋日文 / 假名 / 中文..." style="flex:1; min-width:160px;" />
+          <select id="vocabLevel">
+            <option value="ALL">全部</option>
+            <option value="N5">N5</option><option value="N4">N4</option>
+            <option value="N3">N3</option><option value="N2">N2</option><option value="N1">N1</option>
+          </select>
+          <select id="vocabTopic">
+            <option value="ALL">全主題</option>
+            <option value="煮食">煮食</option><option value="籃球">籃球</option>
+            <option value="漫畫">漫畫</option><option value="日常">日常</option>
+          </select>
+        </div>
+        <div id="vocabList"></div>
+      </div>
+      <div class="panel">
+        <div class="row" style="justify-content: space-between;">
+          <strong>互動五十音速查</strong>
+          <button class="btn btn-sm" id="toggleKanaType">切換片假名</button>
+        </div>
+        <div class="kana-grid" id="kanaGrid"></div>
+      </div>
+    </section>
+
+    <!-- 3. 文法 -->
+    <section id="tab-grammar" class="hidden">
+      <div class="panel">
+        <div class="row" style="margin-bottom:8px;">
+          <strong>文法句型庫（N5→N1）</strong>
+          <select id="grammarLevel">
+            <option value="ALL">全部級別</option>
+            <option value="N5">N5</option><option value="N4">N4</option>
+            <option value="N3">N3</option><option value="N2">N2</option><option value="N1">N1</option>
+          </select>
+        </div>
+        <div id="grammarList"></div>
+      </div>
+    </section>
+
+    <!-- 4. 填充題測驗 -->
+    <section id="tab-quiz" class="hidden">
+      <div class="panel">
+        <div class="row" style="justify-content: space-between; margin-bottom:10px;">
+          <strong>填充題練習</strong>
+          <button class="btn btn-sm btn-primary" id="btnNextQuiz">下一題</button>
+        </div>
+        <div id="quizMeta" style="margin-bottom:8px;"></div>
+        <div id="quizPrompt" style="font-size:1.12rem; font-weight:700; line-height:1.5; margin-bottom:8px;"></div>
+        <div id="quizHint" style="font-size:.86rem; color:var(--muted); margin-bottom:10px;"></div>
+        <div class="row">
+          <input type="text" id="quizInput" placeholder="輸入日文假名或漢字..." style="flex:1;" />
+          <button class="btn btn-primary" id="btnCheckQuiz">提交</button>
+        </div>
+        <div class="row" id="quizChoices" style="margin-top:10px;"></div>
+        <div class="feedback" id="quizFeedback"></div>
+      </div>
+    </section>
+
+    <!-- 5. 短文學習 -->
+    <section id="tab-reading" class="hidden">
+      <div class="panel">
+        <div class="row" style="justify-content: space-between; margin-bottom:10px;">
+          <strong>日文短文學習</strong>
+          <select id="readingSelect"></select>
+        </div>
+        <div id="readingMeta" style="margin-bottom:6px;"></div>
+        <div id="readingBody" style="font-size:1rem; line-height:1.85; background:#faf8f2; padding:12px; border-radius:10px; border:1px solid var(--border);"></div>
+        <div class="row" style="margin-top:10px;">
+          <button class="btn btn-sm" id="btnSpeakReading">🔊 朗讀全文</button>
+          <button class="btn btn-sm" id="btnToggleTrans">顯示／隱藏中文譯文</button>
+        </div>
+        <div id="readingTrans" class="hidden" style="margin-top:10px; color:var(--muted); font-size:.92rem; line-height:1.7;"></div>
+        <div id="readingVocab" style="margin-top:12px;"></div>
+      </div>
+    </section>
+
+    <!-- 6. 每天日文新聞 -->
+    <section id="tab-news" class="hidden">
+      <div class="panel">
+        <div class="note-tag">說明：純靜態網頁無法自動上網抓新聞，以下預設為離線示範稿件；你可以隨時喺下方貼上今日真實新聞存喺本機溫習。</div>
+        <div id="newsList"></div>
+      </div>
+      <div class="panel">
+        <strong>新增／貼上今日日文新聞</strong>
+        <div style="display:flex; flex-direction:column; gap:8px; margin-top:8px;">
+          <input type="text" id="newsTitle" placeholder="新聞標題（日文）" />
+          <textarea id="newsBody" rows="4" placeholder="貼上日文新聞內文..."></textarea>
+          <input type="text" id="newsNote" placeholder="重點生字／中文備註（可選）" />
+          <button class="btn btn-primary" id="btnAddNews">儲存到新聞筆記</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <nav class="tabs">
+    <button class="active" data-tab="srs"><span class="tab-icon">🗂️</span>溫習</button>
+    <button data-tab="vocab"><span class="tab-icon">📚</span>字庫</button>
+    <button data-tab="grammar"><span class="tab-icon">✍️</span>文法</button>
+    <button data-tab="quiz"><span class="tab-icon">🧩</span>填充</button>
+    <button data-tab="reading"><span class="tab-icon">📖</span>短文</button>
+    <button data-tab="news"><span class="tab-icon">📰</span>新聞</button>
+  </nav>
+
+  <script>
+    const VOCAB = [
+      // N5
+      { id:'v1', lvl:'N5', topic:'煮食', w:'食べる', r:'たべる', m:'吃', ex:'毎日、朝ごはんを食べます。', exz:'每天都吃早餐。' },
+      { id:'v2', lvl:'N5', topic:'煮食', w:'作る', r:'つくる', m:'製作、煮', ex:'晩ごはんを作ります。', exz:'做晚飯。' },
+      { id:'v3', lvl:'N5', topic:'煮食', w:'塩', r:'しお', m:'鹽', ex:'塩を少し入れます。', exz:'放一點鹽。' },
+      { id:'v4', lvl:'N5', topic:'煮食', w:'切る', r:'きる', m:'切', ex:'野菜を小さく切ります。', exz:'把蔬菜切小。' },
+      { id:'v5', lvl:'N5', topic:'籃球', w:'走る', r:'はしる', m:'跑', ex:'コートを速く走ります。', exz:'在球場上快跑。' },
+      { id:'v6', lvl:'N5', topic:'籃球', w:'投げる', r:'なげる', m:'投、傳', ex:'ボールを投げます。', exz:'把球傳／投出去。' },
+      { id:'v7', lvl:'N5', topic:'漫畫', w:'読む', r:'よむ', m:'讀、看（書／漫畫）', ex:'寝る前に漫画を読みます。', exz:'睡前看漫畫。' },
+      { id:'v8', lvl:'N5', topic:'日常', w:'今日', r:'きょう', m:'今天', ex:'今日は仕事が休みです。', exz:'今天放假。' },
+      // N4
+      { id:'v9', lvl:'N4', topic:'煮食', w:'味見', r:'あじみ', m:'試味', ex:'スープの味見をします。', exz:'試一下湯的味道。' },
+      { id:'v10', lvl:'N4', topic:'煮食', w:'沸かす', r:'わかす', m:'煮滾（水）', ex:'お湯を沸かしてパスタを茹でます。', exz:'煮滾水去烚意粉。' },
+      { id:'v11', lvl:'N4', topic:'籃球', w:'試合', r:'しあい', m:'比賽', ex:'月曜の夜に試合があります。', exz:'星期一晚有比賽。' },
+      { id:'v12', lvl:'N4', topic:'籃球', w:'負ける', r:'まける', m:'輸', ex:'絶対に負けたくないです。', exz:'絕對不想輸。' },
+      { id:'v13', lvl:'N4', topic:'漫畫', w:'主人公', r:'しゅじんこう', m:'主角', ex:'この漫画の主人公は強いです。', exz:'這套漫畫的主角很強。' },
+      { id:'v14', lvl:'N4', topic:'日常', w:'続ける', r:'つづける', m:'持續、繼續', ex:'毎日少しずつ勉強を続けます。', exz:'每天持續學一點點。' },
+      // N3
+      { id:'v15', lvl:'N3', topic:'煮食', w:'下ごしらえ', r:'したごしらえ', m:'備料、預先處理', ex:'営業前に下ごしらえを終えます。', exz:'營業前完成備料。' },
+      { id:'v16', lvl:'N3', topic:'煮食', w:'炒める', r:'いためる', m:'炒', ex:'強火でサッと炒めます。', exz:'用大火快炒。' },
+      { id:'v17', lvl:'N3', topic:'籃球', w:'連携', r:'れんけい', m:'配合、聯動', ex:'守備の連携が大事です。', exz:'防守配合很重要。' },
+      { id:'v18', lvl:'N3', topic:'漫畫', w:'展開', r:'てんかい', m:'劇情發展', ex:'次の巻の展開が気になります。', exz:'很在意下一卷的劇情發展。' },
+      { id:'v19', lvl:'N3', topic:'日常', w:'習慣', r:'しゅうかん', m:'習慣', ex:'朝に復習する習慣をつけます。', exz:'養成早上溫習的習慣。' },
+      // N2
+      { id:'v20', lvl:'N2', topic:'煮食', w:'火加減', r:'ひかげん', m:'火候', ex:'火加減を見極めるのがコツです。', exz:'掌握火候是關鍵。' },
+      { id:'v21', lvl:'N2', topic:'煮食', w:'熟成', r:'じゅくせい', m:'熟成', ex:'低温でじっくり熟成させます。', exz:'在低溫下慢慢熟成。' },
+      { id:'v22', lvl:'N2', topic:'籃球', w:'主導権', r:'しゅどうけん', m:'主導權', ex:'試合の主導権を握ります。', exz:'掌握比賽的主導權。' },
+      { id:'v23', lvl:'N2', topic:'漫畫', w:'描写', r:'びょうしゃ', m:'描寫、刻畫', ex:'心理描写がとても丁寧です。', exz:'心理描寫非常細膩。' },
+      // N1
+      { id:'v24', lvl:'N1', topic:'煮食', w:'風味', r:'ふうみ', m:'風味、餘韻', ex:'ハーブの風味が引き立ちます。', exz:'香草的風味更加突出。' },
+      { id:'v25', lvl:'N1', topic:'籃球', w:'打開', r:'だかい', m:'打開僵局、突破', ex:'ワンプレイで状況を打開する。', exz:'用一次進攻打開僵局。' },
+      { id:'v26', lvl:'N1', topic:'漫畫', w:'伏線', r:'ふくせん', m:'伏筆', ex:'第1話の伏線が回収された。', exz:'第1話的伏筆被回收了。' }
+    ];
+
+    const GRAMMAR = [
+      { id:'g1', lvl:'N5', pat:'〜を〜ます', zh:'（做某動作於某物）', ex:'野菜を切ります。', exz:'切蔬菜。' },
+      { id:'g2', lvl:'N5', pat:'〜てから', zh:'做完～之後', ex:'手を洗ってから料理をします。', exz:'洗手之後才煮食。' },
+      { id:'g3', lvl:'N4', pat:'〜たことがある', zh:'曾經做過～', ex:'自分でソースを作ったことがあります。', exz:'曾經自己做過醬汁。' },
+      { id:'g4', lvl:'N4', pat:'〜ようにする', zh:'盡量、努力做到～', ex:'毎日15分は復習するようにしています。', exz:'盡量每天溫習 15 分鐘。' },
+      { id:'g5', lvl:'N3', pat:'〜おかげで', zh:'多虧了～', ex:'練習したおかげでパスがうまくなった。', exz:'多虧練習，傳球變準了。' },
+      { id:'g6', lvl:'N3', pat:'〜たびに', zh:'每當～就～', ex:'この漫画を読むたびに元気になる。', exz:'每當看這套漫畫就充滿精神。' },
+      { id:'g7', lvl:'N2', pat:'〜次第だ', zh:'全憑～而定', ex:'味の仕上がりは火加減次第だ。', exz:'味道的成品全看火候而定。' },
+      { id:'g8', lvl:'N1', pat:'〜を余儀なくされる', zh:'被迫不得不～', ex:'怪我で戦術の変更を余儀なくされた。', exz:'因傷被迫改變戰術。' }
+    ];
+
+    const QUIZ_ITEMS = [
+      { lvl:'N5', q:'野菜を小さく（　　）。', hint:'提示：切（ます形）', ans:'きります', alt:['切ります'], opts:['きります','よみます','はしります','たべます'] },
+      { lvl:'N4', q:'スープの（　　）をします。', hint:'提示：試味', ans:'あじみ', alt:['味見'], opts:['あじみ','しあい','しお','ふうみ'] },
+      { lvl:'N3', q:'守備の（　　）が大事です。', hint:'提示：配合／聯動', ans:'れんけい', alt:['連携'], opts:['れんけい','てんかい','したごしらえ','しゅうかん'] },
+      { lvl:'N2', q:'味の仕上がりは（　　）次第だ。', hint:'提示：火候', ans:'ひかげん', alt:['火加減'], opts:['ひかげん','じゅくせい','びょうしゃ','しゅどうけん'] },
+      { lvl:'N1', q:'第1話の（　　）が回収された。', hint:'提示：伏筆', ans:'ふくせん', alt:['伏線'], opts:['ふくせん','だかい','ふうみ','しゅじんこう'] }
+    ];
+
+    const READINGS = [
+      {
+        id:'r1', lvl:'N5–N4', title:'休日の料理とバスケ',
+        body:'休みの日は、朝にベランダのハーブを切って料理を作ります。今日は少し塩を足して、スープの味見をしました。とてもおいしかったです。夜は友達とバスケットボールの試合に行きます。勝っても負けても、走るのが楽しいです。',
+        trans:'放假的日子，早上會剪露台的香草來煮食。今天加了一點鹽並試了湯的味道，非常好吃。晚上會和朋友去打籃球比賽，無論贏或輸，奔跑本身就很有趣。',
+        words:['ハーブ (香草)','味見 (試味)','試合 (比賽)']
+      },
+      {
+        id:'r2', lvl:'N3–N2', title:'漫画から学ぶ表現',
+        body:'寝る前に漫画を読むのが私の習慣です。お気に入りの作品は展開が速いだけでなく、主人公の心理描写がとても丁寧です。さらに、最初の方に置かれた伏線が後半で回収されるたびに、すごいと感じます。',
+        trans:'睡前看漫畫是我的習慣。喜歡的作品不只劇情發展明快，主角的心理描寫也非常細膩。而且每當初期埋下的伏筆在後半段被回收時，都覺得很厲害。',
+        words:['展開 (劇情發展)','心理描写 (心理描寫)','伏線 (伏筆)']
+      }
+    ];
+
+    const DEFAULT_NEWS = [
+      { date:'示範 1', title:'家庭料理でも人気、低温調理のコツ', body:'近年、家庭でも低温調理器を使って肉をやわらかく仕上げる人が増えている。大切なのは衛生管理と温度、そして仕上げの焼き加減だ。', note:'低温調理(低溫烹調) / 仕上げ(收尾完成)' },
+      { date:'示範 2', title:'若手ポイントガードの成長に注目', body:'昨日の試合では、若手ガードの正確なパスと守備の連携が光った。後半には自ら状況を打開するプレーも見せ、会場を沸かせた。', note:'正確(準確) / 状況を打開する(打破僵局)' }
+    ];
+
+    const HIRA = [
+      ['あ','a'],['い','i'],['う','u'],['え','e'],['お','o'],
+      ['か','ka'],['き','ki'],['く','ku'],['け','ke'],['こ','ko'],
+      ['さ','sa'],['し','shi'],['す','su'],['せ','se'],['そ','so'],
+      ['た','ta'],['ち','chi'],['つ','tsu'],['て','te'],['と','to'],
+      ['な','na'],['に','ni'],['ぬ','nu'],['ね','ne'],['の','no'],
+      ['は','ha'],['ひ','hi'],['ふ','fu'],['へ','he'],['ほ','ho'],
+      ['ま','ma'],['み','mi'],['む','mu'],['め','me'],['も','mo'],
+      ['や','ya'],['',''],['ゆ','yu'],['',''],['よ','yo'],
+      ['ら','ra'],['り','ri'],['る','ru'],['れ','re'],['ろ','ro'],
+      ['わ','wa'],['',''],['を','wo'],['',''],['ん','n']
+    ];
+    const KATA = [
+      ['ア','a'],['イ','i'],['ウ','u'],['エ','e'],['オ','o'],
+      ['カ','ka'],['キ','ki'],['ク','ku'],['ケ','ke'],['コ','ko'],
+      ['サ','sa'],['シ','shi'],['ス','su'],['セ','se'],['ソ','so'],
+      ['タ','ta'],['チ','chi'],['ツ','tsu'],['テ','te'],['ト','to'],
+      ['ナ','na'],['ニ','ni'],['ヌ','nu'],['ネ','ne'],['ノ','no'],
+      ['ハ','ha'],['ヒ','hi'],['フ','fu'],['ヘ','he'],['ホ','ho'],
+      ['マ','ma'],['ミ','mi'],['ム','mu'],['メ','me'],['モ','mo'],
+      ['ヤ','ya'],['',''],['ユ','yu'],['',''],['ヨ','yo'],
+      ['ラ','ra'],['リ','ri'],['ル','ru'],['レ','re'],['ロ','ro'],
+      ['ワ','wa'],['',''],['ヲ','wo'],['',''],['ン','n']
+    ];
+
+    const KEY = 'jp_grid_notebook_v2';
+    let state = JSON.parse(localStorage.getItem(KEY) || 'null') || {
+      srs: {}, doneToday: 0, lastDate: '', streak: 0, grammarDone: {}, news: DEFAULT_NEWS
+    };
+    let showFuri = true, slowMode = false, currentCard = null, quizIdx = 0, useKata = false;
+
+    const todayStr = () => new Date().toISOString().slice(0,10);
+    function save() { localStorage.setItem(KEY, JSON.stringify(state)); }
+    function touchStreak() {
+      const t = todayStr();
+      if (state.lastDate !== t) {
+        const y = new Date(Date.now() - 86400000).toISOString().slice(0,10);
+        state.streak = (state.lastDate === y) ? (state.streak + 1) : 1;
+        state.doneToday = 0;
+        state.lastDate = t;
+      }
+    }
+    function speak(text) {
+      if (!('speechSynthesis' in window)) return;
+      speechSynthesis.cancel();
+      const u = new SpeechSynthesisUtterance(text);
+      u.lang = 'ja-JP';
+      u.rate = slowMode ? 0.7 : 1.0;
+      speechSynthesis.speak(u);
+    }
+
+    // Tabs
+    document.querySelectorAll('nav.tabs button').forEach(btn => {
+      btn.onclick = () => {
+        document.querySelectorAll('nav.tabs button').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        document.querySelectorAll('main > section').forEach(s => s.classList.add('hidden'));
+        document.getElementById('tab-' + btn.dataset.tab).classList.remove('hidden');
+      };
+    });
+
+    // SRS
+    function getFilteredVocab() {
+      const lv = document.getElementById('srsLevelFilter').value;
+      const tp = document.getElementById('srsTopicFilter').value;
+      return VOCAB.filter(v => (lv === 'ALL' || v.lvl === lv) && (tp === 'ALL' || v.topic === tp));
+    }
+    function renderCard() {
+      const pool = getFilteredVocab();
+      const now = Date.now();
+      const due = pool.filter(v => !state.srs[v.id] || state.srs[v.id].due <= now);
+      document.getElementById('statDue').textContent = due.length;
+      document.getElementById('statDone').textContent = state.doneToday || 0;
+      document.getElementById('statTotal').textContent = VOCAB.length;
+      document.getElementById('streakBadge').textContent = `🔥 ${state.streak || 0} 日`;
+
+      document.getElementById('cardAnswer').classList.add('hidden');
+      document.getElementById('rateButtons').classList.add('hidden');
+      document.getElementById('tapHint').classList.remove('hidden');
+
+      if (!pool.length) {
+        document.getElementById('cardWord').textContent = '無符合詞彙';
+        document.getElementById('cardReading').textContent = '';
+        currentCard = null; return;
+      }
+      currentCard = due[0] || pool[Math.floor(Math.random() * pool.length)];
+      document.getElementById('cardMeta').innerHTML = `<span class="chip">${currentCard.lvl}</span><span class="chip">${currentCard.topic}</span>`;
+      document.getElementById('cardWord').textContent = currentCard.w;
+      document.getElementById('cardReading').textContent = showFuri ? currentCard.r : '';
+      document.getElementById('cardMeaning').textContent = currentCard.m;
+      document.getElementById('cardExJp').textContent = currentCard.ex;
+      document.getElementById('cardExZh').textContent = currentCard.exz;
+    }
+    document.getElementById('flashcard').onclick = (e) => {
+      if (e.target.tagName === 'BUTTON' || !currentCard) return;
+      document.getElementById('cardAnswer').classList.remove('hidden');
+      document.getElementById('rateButtons').classList.remove('hidden');
+      document.getElementById('tapHint').classList.add('hidden');
+    };
+    document.getElementById('btnSpeakCard').onclick = () => currentCard && speak(currentCard.w);
+    document.getElementById('btnSpeakEx').onclick = () => currentCard && speak(currentCard.ex);
+    document.getElementById('toggleFuri').onclick = (e) => {
+      showFuri = !showFuri;
+      e.target.textContent = `振假名: ${showFuri ? '開' : '關'}`;
+      renderCard();
+    };
+    document.getElementById('toggleSpeed').onclick = (e) => {
+      slowMode = !slowMode;
+      e.target.textContent = `語速: ${slowMode ? '0.7x' : '1.0x'}`;
+    };
+    document.getElementById('srsLevelFilter').onchange = renderCard;
+    document.getElementById('srsTopicFilter').onchange = renderCard;
+
+    document.querySelectorAll('#rateButtons button').forEach(btn => {
+      btn.onclick = () => {
+        if (!currentCard) return;
+        touchStreak();
+        const q = Number(btn.dataset.q);
+        const prev = state.srs[currentCard.id] || { rep: 0, intv: 1, ef: 2.5 };
+        if (q < 3) { prev.rep = 0; prev.intv = 0.25; }
+        else {
+          prev.rep += 1;
+          prev.intv = prev.rep === 1 ? 1 : prev.rep === 2 ? 4 : Math.round(prev.intv * prev.ef * (q === 5 ? 1.25 : 1));
+          prev.ef = Math.max(1.3, prev.ef + (0.1 - (5 - q) * (0.08 + (5 - q) * 0.02)));
+        }
+        prev.due = Date.now() + prev.intv * 86400000;
+        state.srs[currentCard.id] = prev;
+        state.doneToday += 1;
+        save();
+        renderCard();
+      };
+    });
+
+    // Export / Import
+    document.getElementById('btnExport').onclick = () => {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `jp-notebook-backup-${todayStr()}.json`;
+      a.click();
+    };
+    document.getElementById('importFile').onchange = (e) => {
+      const f = e.target.files[0]; if (!f) return;
+      const fr = new FileReader();
+      fr.onload = () => {
+        try {
+          state = JSON.parse(fr.result);
+          save(); renderAll(); alert('進度已匯入！');
+        } catch { alert('JSON 檔案格式無效'); }
+      };
+      fr.readAsText(f);
+    };
+
+    // Vocab & Kana
+    function renderVocab() {
+      const q = document.getElementById('vocabSearch').value.trim().toLowerCase();
+      const lv = document.getElementById('vocabLevel').value;
+      const tp = document.getElementById('vocabTopic').value;
+      const list = VOCAB.filter(v =>
+        (lv === 'ALL' || v.lvl === lv) &&
+        (tp === 'ALL' || v.topic === tp) &&
+        (!q || v.w.includes(q) || v.r.includes(q) || v.m.includes(q))
+      );
+      document.getElementById('vocabList').innerHTML = list.map(v => `
+        <div class="vocab-item">
+          <div class="row" style="justify-content:space-between;">
+            <div><span class="chip">${v.lvl}</span><span class="chip">${v.topic}</span><strong>${v.w}</strong> <span style="color:var(--muted); font-size:.85rem;">(${v.r})</span></div>
+            <button class="btn btn-sm" onclick="speak('${v.w}')">🔊</button>
+          </div>
+          <div style="margin-top:4px; font-weight:600; color:var(--accent);">${v.m}</div>
+          <div style="font-size:.84rem; color:var(--muted);">${v.ex} — ${v.exz}</div>
+        </div>
+      `).join('') || '<div style="color:var(--muted); padding:10px 0;">搵唔到相符單字</div>';
+    }
+    document.getElementById('vocabSearch').oninput = renderVocab;
+    document.getElementById('vocabLevel').onchange = renderVocab;
+    document.getElementById('vocabTopic').onchange = renderVocab;
+
+    function renderKana() {
+      const arr = useKata ? KATA : HIRA;
+      document.getElementById('kanaGrid').innerHTML = arr.map(([k, r]) =>
+        k ? `<div class="kana-cell" onclick="speak('${k}')"><strong>${k}</strong><span>${r}</span></div>` : `<div></div>`
+      ).join('');
+    }
+    document.getElementById('toggleKanaType').onclick = (e) => {
+      useKata = !useKata;
+      e.target.textContent = useKata ? '切換平假名' : '切換片假名';
+      renderKana();
+    };
+
+    // Grammar
+    function renderGrammar() {
+      const lv = document.getElementById('grammarLevel').value;
+      const list = GRAMMAR.filter(g => lv === 'ALL' || g.lvl === lv);
+      document.getElementById('grammarList').innerHTML = list.map(g => {
+        const done = !!state.grammarDone[g.id];
+        return `
+          <div class="grammar-item">
+            <div class="row" style="justify-content:space-between;">
+              <div><span class="chip">${g.lvl}</span><strong>${g.pat}</strong></div>
+              <button class="btn btn-sm ${done ? 'btn-ok' : ''}" onclick="toggleGrammar('${g.id}')">${done ? '已熟習' : '標記已學'}</button>
+            </div>
+            <div style="margin-top:4px; font-size:.9rem;">${g.zh}</div>
+            <div style="margin-top:4px; font-size:.86rem; color:var(--muted);">${g.ex}（${g.exz}） <button class="btn btn-sm" onclick="speak('${g.ex}')">🔊</button></div>
+          </div>`;
+      }).join('');
+    }
+    window.toggleGrammar = (id) => { state.grammarDone[id] = !state.grammarDone[id]; save(); renderGrammar(); };
+    document.getElementById('grammarLevel').onchange = renderGrammar;
+
+    // Quiz
+    function renderQuiz() {
+      const item = QUIZ_ITEMS[quizIdx % QUIZ_ITEMS.length];
+      document.getElementById('quizMeta').innerHTML = `<span class="chip">${item.lvl}</span> 題目 ${quizIdx % QUIZ_ITEMS.length + 1} / ${QUIZ_ITEMS.length}`;
+      document.getElementById('quizPrompt').textContent = item.q;
+      document.getElementById('quizHint').textContent = item.hint;
+      document.getElementById('quizInput').value = '';
+      document.getElementById('quizFeedback').textContent = '';
+      document.getElementById('quizChoices').innerHTML = item.opts.map(o =>
+        `<button class="btn btn-sm" onclick="document.getElementById('quizInput').value='${o}'">${o}</button>`
+      ).join('');
+    }
+    document.getElementById('btnCheckQuiz').onclick = () => {
+      const item = QUIZ_ITEMS[quizIdx % QUIZ_ITEMS.length];
+      const val = document.getElementById('quizInput').value.trim();
+      const fb = document.getElementById('quizFeedback');
+      if (val === item.ans || item.alt.includes(val)) {
+        fb.style.color = 'var(--ok)'; fb.textContent = `答啱！正確答案係「${item.ans}」。`;
+        speak(item.ans);
+      } else {
+        fb.style.color = 'var(--bad)'; fb.textContent = `唔太啱，正確答案係「${item.ans}」。`;
+      }
+    };
+    document.getElementById('btnNextQuiz').onclick = () => { quizIdx += 1; renderQuiz(); };
+
+    // Reading
+    function renderReadingInit() {
+      const sel = document.getElementById('readingSelect');
+      sel.innerHTML = READINGS.map((r, i) => `<option value="${i}">${r.lvl}｜${r.title}</option>`).join('');
+      sel.onchange = renderReading;
+      renderReading();
+    }
+    function renderReading() {
+      const r = READINGS[document.getElementById('readingSelect').value || 0];
+      document.getElementById('readingMeta').innerHTML = `<span class="chip">${r.lvl}</span> <strong>${r.title}</strong>`;
+      document.getElementById('readingBody').textContent = r.body;
+      document.getElementById('readingTrans').textContent = r.trans;
+      document.getElementById('readingTrans').classList.add('hidden');
+      document.getElementById('readingVocab').innerHTML = r.words.map(w => `<span class="chip">${w}</span>`).join('');
+    }
+    document.getElementById('btnSpeakReading').onclick = () => speak(READINGS[document.getElementById('readingSelect').value || 0].body);
+    document.getElementById('btnToggleTrans').onclick = () => document.getElementById('readingTrans').classList.toggle('hidden');
+
+    // News
+    function renderNews() {
+      document.getElementById('newsList').innerHTML = (state.news || DEFAULT_NEWS).map(n => `
+        <div class="news-item">
+          <div style="font-size:.75rem; color:var(--muted);">${n.date}</div>
+          <div style="font-weight:700; margin:2px 0;">${n.title} <button class="btn btn-sm" onclick="speak('${n.title.replace(/'/g,'')}')">🔊</button></div>
+          <div style="font-size:.9rem; line-height:1.65;">${n.body}</div>
+          ${n.note ? `<div style="font-size:.8rem; color:var(--accent); margin-top:4px;">筆記：${n.note}</div>` : ''}
+        </div>
+      `).join('');
+    }
+    document.getElementById('btnAddNews').onclick = () => {
+      const t = document.getElementById('newsTitle').value.trim();
+      const b = document.getElementById('newsBody').value.trim();
+      const n = document.getElementById('newsNote').value.trim();
+      if (!t || !b) return alert('請填寫標題同內文');
+      state.news = state.news || [...DEFAULT_NEWS];
+      state.news.unshift({ date: todayStr(), title: t, body: b, note: n });
+      save();
+      document.getElementById('newsTitle').value = '';
+      document.getElementById('newsBody').value = '';
+      document.getElementById('newsNote').value = '';
+      renderNews();
+    };
+
+    function renderAll() { renderCard(); renderVocab(); renderKana(); renderGrammar(); renderQuiz(); renderReadingInit(); renderNews(); }
+    renderAll();
+  </script>
+</body>
+</html>
